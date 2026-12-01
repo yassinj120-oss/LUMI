@@ -1,6 +1,6 @@
 /* =========================================================
    MEDICAL LEARNING HUB
-   MAIN APPLICATION — FIXED VERSION
+   MAIN APPLICATION — COMPATIBILITY FIXED
    File: www/js/app.js
 ========================================================= */
 
@@ -29,7 +29,7 @@ window.MEDApp = (() => {
   }
 
   function $$(selector) {
-    return document.querySelectorAll(selector);
+    return Array.from(document.querySelectorAll(selector));
   }
 
   function escapeHTML(value = "") {
@@ -43,7 +43,7 @@ window.MEDApp = (() => {
   }
 
   function safeID(value) {
-    return String(value || "").replace(/'/g, "\\'");
+    return String(value || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
   }
 
   function getPageContainer() {
@@ -62,10 +62,12 @@ window.MEDApp = (() => {
   function getStudentName() {
     const student = getStudent();
 
-    return student?.name ||
+    return (
+      student?.name ||
       student?.fullName ||
       student?.studentName ||
-      "الطالب";
+      "الطالب"
+    );
   }
 
   function getSpecialties() {
@@ -104,6 +106,151 @@ window.MEDApp = (() => {
     }
   }
 
+  /* =======================================================
+     DATA COMPATIBILITY
+  ======================================================= */
+
+  function getSpecialtyNameAr(item) {
+    return (
+      item?.nameArabic ||
+      item?.nameAr ||
+      item?.name ||
+      item?.titleArabic ||
+      "التخصص"
+    );
+  }
+
+  function getSpecialtyNameEn(item) {
+    return (
+      item?.nameEnglish ||
+      item?.nameEn ||
+      item?.englishName ||
+      ""
+    );
+  }
+
+  function getSpecialtyDescription(item) {
+    return (
+      item?.descriptionArabic ||
+      item?.descriptionAr ||
+      item?.description ||
+      ""
+    );
+  }
+
+  function getLessonTitleAr(item) {
+    return (
+      item?.titleArabic ||
+      item?.titleAr ||
+      item?.title ||
+      item?.name ||
+      "درس تعليمي"
+    );
+  }
+
+  function getLessonTitleEn(item) {
+    return (
+      item?.titleEnglish ||
+      item?.titleEn ||
+      item?.englishTitle ||
+      ""
+    );
+  }
+
+  function getExamTitleAr(item) {
+    return (
+      item?.titleArabic ||
+      item?.titleAr ||
+      item?.title ||
+      item?.name ||
+      "امتحان"
+    );
+  }
+
+  function getExamTitleEn(item) {
+    return (
+      item?.titleEnglish ||
+      item?.titleEn ||
+      item?.englishTitle ||
+      ""
+    );
+  }
+
+  function getSpecialtyID(item) {
+    return (
+      item?.specialtyId ||
+      item?.specialtyID ||
+      item?.specialty ||
+      ""
+    );
+  }
+
+  function getImage(item) {
+    return (
+      item?.iconImage ||
+      item?.image ||
+      item?.imageUrl ||
+      item?.iconURL ||
+      ""
+    );
+  }
+
+  function getSpecialtyByID(id) {
+    try {
+      if (typeof STORAGE?.getSpecialty === "function") {
+        return STORAGE.getSpecialty(id);
+      }
+
+      return getSpecialties().find(item =>
+        String(item.id) === String(id)
+      ) || null;
+
+    } catch (error) {
+      console.error("Get specialty error:", error);
+      return null;
+    }
+  }
+
+  function getLessonsBySpecialty(id) {
+    try {
+      if (
+        typeof STORAGE?.getLessonsBySpecialty === "function"
+      ) {
+        return STORAGE.getLessonsBySpecialty(id) || [];
+      }
+
+      return getLessons().filter(
+        lesson => String(getSpecialtyID(lesson)) === String(id)
+      );
+
+    } catch (error) {
+      console.error("Get lessons by specialty error:", error);
+      return [];
+    }
+  }
+
+  function getExamsBySpecialty(id) {
+    try {
+      if (
+        typeof STORAGE?.getExamsBySpecialty === "function"
+      ) {
+        return STORAGE.getExamsBySpecialty(id) || [];
+      }
+
+      return getExams().filter(
+        exam => String(getSpecialtyID(exam)) === String(id)
+      );
+
+    } catch (error) {
+      console.error("Get exams by specialty error:", error);
+      return [];
+    }
+  }
+
+  /* =======================================================
+     TOAST
+  ======================================================= */
+
   function showToast(message, type = "success") {
     const container = $("#toast-container");
 
@@ -125,6 +272,10 @@ window.MEDApp = (() => {
     }, 3500);
   }
 
+  /* =======================================================
+     THEME
+  ======================================================= */
+
   function setTheme(theme) {
     const selectedTheme = theme === "light" ? "light" : "dark";
 
@@ -138,6 +289,16 @@ window.MEDApp = (() => {
       selectedTheme
     );
   }
+
+  function applySettings() {
+    const settings = getSettings();
+
+    setTheme(settings.theme || "dark");
+  }
+
+  /* =======================================================
+     LOADING SCREEN
+  ======================================================= */
 
   function hideLoadingScreen() {
     const loading = $("#loading-screen");
@@ -180,7 +341,7 @@ window.MEDApp = (() => {
   ======================================================= */
 
   function init() {
-    console.log("MEDICAL LEARNING HUB initializing...");
+    console.log("Medical Learning Hub initializing...");
 
     try {
       applySettings();
@@ -194,38 +355,28 @@ window.MEDApp = (() => {
 
       hideLoadingScreen();
 
-      console.log("MEDICAL LEARNING HUB ready");
+      console.log("Medical Learning Hub ready");
 
     } catch (error) {
-      console.error("Application initialization failed:", error);
+      console.error("Application initialization error:", error);
 
       hideLoadingScreen();
       showLogin();
 
       showToast(
-        "حدث خطأ أثناء تشغيل المنصة. حاول تحديث الصفحة.",
+        "حدث خطأ أثناء تشغيل المنصة",
         "error"
       );
     }
   }
 
-  function applySettings() {
-    const settings = getSettings();
-
-    setTheme(settings.theme || "dark");
-  }
-
   function checkLogin() {
     try {
-      if (AUTH && typeof AUTH.isLoggedIn === "function") {
+      if (typeof AUTH?.isLoggedIn === "function") {
         return !!AUTH.isLoggedIn();
       }
 
-      if (STORAGE && typeof STORAGE.getStudent === "function") {
-        return !!STORAGE.getStudent();
-      }
-
-      return false;
+      return !!STORAGE?.getStudent?.();
 
     } catch (error) {
       console.error("Login check error:", error);
@@ -238,24 +389,16 @@ window.MEDApp = (() => {
   ======================================================= */
 
   function showLogin() {
-    const loginPage = $("#login-page");
-    const mainApp = $("#main-app");
-
-    showElement(loginPage, "flex");
-    hideElement(mainApp);
-
+    showElement($("#login-page"), "flex");
+    hideElement($("#main-app"));
     hideLoadingScreen();
   }
 
   function startApplication() {
-    const loginPage = $("#login-page");
-    const mainApp = $("#main-app");
-
-    hideElement(loginPage);
-    showElement(mainApp, "flex");
+    hideElement($("#login-page"));
+    showElement($("#main-app"), "flex");
 
     updateStudentUI();
-
     renderPage("dashboard");
 
     hideLoadingScreen();
@@ -278,16 +421,15 @@ window.MEDApp = (() => {
     let success = false;
 
     try {
-      if (AUTH && typeof AUTH.login === "function") {
+      if (typeof AUTH?.login === "function") {
         success = !!AUTH.login(name, code);
-      } else if (
-        STORAGE &&
-        typeof STORAGE.saveStudent === "function"
-      ) {
+      } else if (typeof STORAGE?.saveStudent === "function") {
         STORAGE.saveStudent({
+          id: STORAGE.createID?.("student"),
           name,
           code,
-          loginDate: new Date().toISOString()
+          loginDate: new Date().toISOString(),
+          lastLogin: new Date().toISOString()
         });
 
         success = true;
@@ -314,15 +456,11 @@ window.MEDApp = (() => {
     }
 
     try {
-      if (AUTH && typeof AUTH.logout === "function") {
+      if (typeof AUTH?.logout === "function") {
         AUTH.logout();
-      } else if (
-        STORAGE &&
-        typeof STORAGE.deleteStudent === "function"
-      ) {
-        STORAGE.deleteStudent();
+      } else {
+        STORAGE?.deleteStudent?.();
       }
-
     } catch (error) {
       console.error("Logout error:", error);
     }
@@ -338,26 +476,32 @@ window.MEDApp = (() => {
   function updateStudentUI() {
     const name = getStudentName();
 
-    const nameElements = [
-      $("#student-display-name"),
-      $("#student-name-display"),
-      $("#user-name"),
-      $("#avatar-name"),
-      $("#sidebar-student-name")
+    const nameSelectors = [
+      "#student-display-name",
+      "#student-name-display",
+      "#user-name",
+      "#avatar-name",
+      "#sidebar-student-name",
+      "#welcome-student-name"
     ];
 
-    nameElements.forEach(element => {
+    nameSelectors.forEach(selector => {
+      const element = $(selector);
+
       if (element) {
         element.textContent = name;
       }
     });
 
-    const avatarElements = [
-      $("#user-avatar"),
-      $(".topbar-avatar")
+    const avatarSelectors = [
+      "#user-avatar",
+      ".topbar-avatar",
+      "#topbar-avatar"
     ];
 
-    avatarElements.forEach(avatar => {
+    avatarSelectors.forEach(selector => {
+      const avatar = $(selector);
+
       if (avatar) {
         avatar.textContent = name.charAt(0) || "م";
       }
@@ -374,19 +518,12 @@ window.MEDApp = (() => {
     navigationBound = true;
 
     $$(".nav-item[data-page]").forEach(button => {
-      button.addEventListener("click", () => {
-        const page = button.dataset.page;
+      button.addEventListener("click", function () {
+        const page = this.dataset.page;
 
         if (!page) return;
 
         navigate(page);
-
-        $$(".nav-item").forEach(item => {
-          item.classList.remove("active");
-        });
-
-        button.classList.add("active");
-
         closeSidebar();
       });
     });
@@ -395,12 +532,34 @@ window.MEDApp = (() => {
   function navigate(page) {
     renderPage(page);
 
-    $$(".nav-item").forEach(item => {
+    $$(".nav-item[data-page]").forEach(item => {
       item.classList.toggle(
         "active",
         item.dataset.page === page
       );
     });
+  }
+
+  function updatePageTitle(page) {
+    const titles = {
+      dashboard: "الرئيسية",
+      specialties: "التخصصات الطبية",
+      learning: "التعلم",
+      practical: "التطبيق العملي",
+      interactive: "التعلم التفاعلي",
+      exams: "الامتحانات",
+      library: "المكتبة",
+      favorites: "المفضلة",
+      notes: "ملاحظاتي",
+      admin: "إدارة المحتوى",
+      settings: "الإعدادات"
+    };
+
+    const title = $("#current-page-title");
+
+    if (title) {
+      title.textContent = titles[page] || "المنصة الطبية";
+    }
   }
 
   function renderPage(page) {
@@ -417,7 +576,6 @@ window.MEDApp = (() => {
 
     try {
       switch (page) {
-
         case "dashboard":
           renderDashboard();
           break;
@@ -455,7 +613,7 @@ window.MEDApp = (() => {
           break;
 
         case "admin":
-          if (ADMIN && typeof ADMIN.render === "function") {
+          if (typeof ADMIN?.render === "function") {
             ADMIN.render();
           } else {
             renderUnavailable("إدارة المحتوى");
@@ -471,40 +629,19 @@ window.MEDApp = (() => {
       }
 
     } catch (error) {
-      console.error(`Page rendering error (${page}):`, error);
+      console.error(`Page rendering error: ${page}`, error);
 
       container.innerHTML = `
         <div class="empty-state">
           <h2>تعذر تحميل الصفحة</h2>
           <p>حدث خطأ أثناء عرض المحتوى.</p>
+
           <button class="btn btn-primary"
             onclick="MEDApp.navigate('dashboard')">
             العودة للرئيسية
           </button>
         </div>
       `;
-    }
-  }
-
-  function updatePageTitle(page) {
-    const titles = {
-      dashboard: "الرئيسية",
-      specialties: "التخصصات الطبية",
-      learning: "التعلم",
-      practical: "التطبيق العملي",
-      interactive: "التعلم التفاعلي",
-      exams: "الامتحانات",
-      library: "المكتبة",
-      favorites: "المفضلة",
-      notes: "ملاحظاتي",
-      admin: "إدارة المحتوى",
-      settings: "الإعدادات"
-    };
-
-    const title = $("#current-page-title");
-
-    if (title) {
-      title.textContent = titles[page] || "المنصة الطبية";
     }
   }
 
@@ -590,10 +727,7 @@ window.MEDApp = (() => {
           <div class="specialty-grid">
 
             ${specialties.slice(0, 6).map(specialty => {
-              const image =
-                specialty.iconImage ||
-                specialty.image ||
-                "";
+              const image = getImage(specialty);
 
               return `
                 <div class="specialty-card"
@@ -602,22 +736,18 @@ window.MEDApp = (() => {
                   <div class="specialty-icon">
                     ${
                       image
-                        ? `<img src="${image}" alt="">`
+                        ? `<img src="${escapeHTML(image)}" alt="">`
                         : `<span>${escapeHTML(specialty.icon || "🎓")}</span>`
                     }
                   </div>
 
                   <div class="specialty-info">
                     <h3>
-                      ${escapeHTML(
-                        specialty.nameAr ||
-                        specialty.name ||
-                        "التخصص"
-                      )}
+                      ${escapeHTML(getSpecialtyNameAr(specialty))}
                     </h3>
 
                     <p>
-                      ${escapeHTML(specialty.nameEn || "")}
+                      ${escapeHTML(getSpecialtyNameEn(specialty))}
                     </p>
                   </div>
 
@@ -634,6 +764,7 @@ window.MEDApp = (() => {
                 <div class="empty-state">
                   <h3>لم تتم إضافة تخصصات</h3>
                   <p>يمكن إضافة التخصصات من إدارة المحتوى.</p>
+
                   <button class="btn btn-primary"
                     onclick="MEDApp.navigate('admin')">
                     إدارة التخصصات
@@ -706,10 +837,7 @@ window.MEDApp = (() => {
           ${
             specialties.length
               ? specialties.map(specialty => {
-                  const image =
-                    specialty.iconImage ||
-                    specialty.image ||
-                    "";
+                  const image = getImage(specialty);
 
                   return `
                     <div class="specialty-card"
@@ -718,35 +846,26 @@ window.MEDApp = (() => {
                       <div class="specialty-icon">
                         ${
                           image
-                            ? `<img src="${image}" alt="">`
+                            ? `<img src="${escapeHTML(image)}" alt="">`
                             : `<span>${escapeHTML(specialty.icon || "🎓")}</span>`
                         }
                       </div>
 
                       <div class="specialty-info">
                         <h3>
-                          ${escapeHTML(
-                            specialty.nameAr ||
-                            specialty.name ||
-                            ""
-                          )}
+                          ${escapeHTML(getSpecialtyNameAr(specialty))}
                         </h3>
 
                         <p>
-                          ${escapeHTML(specialty.nameEn || "")}
+                          ${escapeHTML(getSpecialtyNameEn(specialty))}
                         </p>
 
                         <small>
-                          ${escapeHTML(
-                            specialty.descriptionAr ||
-                            specialty.description ||
-                            ""
-                          )}
+                          ${escapeHTML(getSpecialtyDescription(specialty))}
                         </small>
                       </div>
 
                       <span class="card-arrow">←</span>
-
                     </div>
                   `;
                 }).join("")
@@ -754,6 +873,7 @@ window.MEDApp = (() => {
                 <div class="empty-state">
                   <h3>لا توجد تخصصات بعد</h3>
                   <p>أضف التخصصات من إدارة المحتوى.</p>
+
                   <button class="btn btn-primary"
                     onclick="MEDApp.navigate('admin')">
                     إدارة التخصصات
@@ -769,34 +889,20 @@ window.MEDApp = (() => {
   }
 
   function openSpecialty(id) {
-    if (!STORAGE) {
-      showToast("نظام البيانات غير جاهز", "error");
-      return;
-    }
-
-    let specialty = null;
-    let lessons = [];
-    let exams = [];
-
-    try {
-      specialty = STORAGE.getSpecialtyByID?.(id);
-
-      lessons =
-        STORAGE.getLessonsBySpecialty?.(id) || [];
-
-      exams =
-        STORAGE.getExamsBySpecialty?.(id) || [];
-
-    } catch (error) {
-      console.error("Specialty loading error:", error);
-    }
+    const specialty = getSpecialtyByID(id);
 
     if (!specialty) {
       showToast("التخصص غير موجود", "error");
       return;
     }
 
+    const lessons = getLessonsBySpecialty(id);
+    const exams = getExamsBySpecialty(id);
     const container = getPageContainer();
+
+    if (!container) return;
+
+    const image = getImage(specialty);
 
     container.innerHTML = `
       <div class="specialty-detail-page">
@@ -810,31 +916,23 @@ window.MEDApp = (() => {
 
           <div class="specialty-icon large">
             ${
-              specialty.iconImage
-                ? `<img src="${specialty.iconImage}" alt="">`
+              image
+                ? `<img src="${escapeHTML(image)}" alt="">`
                 : `<span>${escapeHTML(specialty.icon || "🎓")}</span>`
             }
           </div>
 
           <div>
             <h1>
-              ${escapeHTML(
-                specialty.nameAr ||
-                specialty.name ||
-                ""
-              )}
+              ${escapeHTML(getSpecialtyNameAr(specialty))}
             </h1>
 
             <h3>
-              ${escapeHTML(specialty.nameEn || "")}
+              ${escapeHTML(getSpecialtyNameEn(specialty))}
             </h3>
 
             <p>
-              ${escapeHTML(
-                specialty.descriptionAr ||
-                specialty.description ||
-                ""
-              )}
+              ${escapeHTML(getSpecialtyDescription(specialty))}
             </p>
           </div>
 
@@ -872,7 +970,7 @@ window.MEDApp = (() => {
                         lesson.coverImage
                           ? `
                             <div class="lesson-cover">
-                              <img src="${lesson.coverImage}" alt="">
+                              <img src="${escapeHTML(lesson.coverImage)}" alt="">
                             </div>
                           `
                           : ""
@@ -881,19 +979,15 @@ window.MEDApp = (() => {
                       <div class="lesson-card-content">
 
                         <h3>
-                          ${escapeHTML(
-                            lesson.titleAr ||
-                            lesson.title ||
-                            ""
-                          )}
+                          ${escapeHTML(getLessonTitleAr(lesson))}
                         </h3>
 
                         <p>
-                          ${escapeHTML(lesson.titleEn || "")}
+                          ${escapeHTML(getLessonTitleEn(lesson))}
                         </p>
 
                         <span>
-                          ${lesson.duration || 0} دقيقة
+                          ${Number(lesson.duration || 0)} دقيقة
                         </span>
 
                       </div>
@@ -903,7 +997,7 @@ window.MEDApp = (() => {
                 : `
                   <div class="empty-state">
                     <h3>لا توجد دروس حالياً</h3>
-                    <p>سيتم إضافة الدروس لهذا التخصص قريباً.</p>
+                    <p>سيتم إضافة الدروس لهذا التخصص.</p>
                   </div>
                 `
             }
@@ -927,15 +1021,11 @@ window.MEDApp = (() => {
                       onclick="MEDApp.startExam('${safeID(exam.id)}')">
 
                       <h3>
-                        ${escapeHTML(
-                          exam.titleAr ||
-                          exam.name ||
-                          "امتحان"
-                        )}
+                        ${escapeHTML(getExamTitleAr(exam))}
                       </h3>
 
                       <p>
-                        ${escapeHTML(exam.titleEn || "")}
+                        ${escapeHTML(getExamTitleEn(exam))}
                       </p>
 
                       <div class="exam-meta">
@@ -944,7 +1034,7 @@ window.MEDApp = (() => {
                         </span>
 
                         <span>
-                          ${exam.duration || 30} دقيقة
+                          ${Number(exam.duration || 30)} دقيقة
                         </span>
                       </div>
 
@@ -997,7 +1087,7 @@ window.MEDApp = (() => {
                       lesson.coverImage
                         ? `
                           <div class="lesson-cover">
-                            <img src="${lesson.coverImage}" alt="">
+                            <img src="${escapeHTML(lesson.coverImage)}" alt="">
                           </div>
                         `
                         : ""
@@ -1006,19 +1096,15 @@ window.MEDApp = (() => {
                     <div class="lesson-card-content">
 
                       <h3>
-                        ${escapeHTML(
-                          lesson.titleAr ||
-                          lesson.title ||
-                          ""
-                        )}
+                        ${escapeHTML(getLessonTitleAr(lesson))}
                       </h3>
 
                       <p>
-                        ${escapeHTML(lesson.titleEn || "")}
+                        ${escapeHTML(getLessonTitleEn(lesson))}
                       </p>
 
                       <span>
-                        ${lesson.duration || 0} دقيقة
+                        ${Number(lesson.duration || 0)} دقيقة
                       </span>
 
                     </div>
@@ -1029,6 +1115,7 @@ window.MEDApp = (() => {
                 <div class="empty-state">
                   <h3>لا توجد دروس بعد</h3>
                   <p>يمكن إضافة الدروس من إدارة المحتوى.</p>
+
                   <button class="btn btn-primary"
                     onclick="MEDApp.navigate('admin')">
                     إضافة الدروس
@@ -1064,6 +1151,7 @@ window.MEDApp = (() => {
             <div class="interactive-icon">🧪</div>
             <h3>Laboratory Simulation</h3>
             <p>محاكاة العمل داخل المختبر الطبي</p>
+
             <button class="btn btn-primary"
               onclick="MEDApp.openInteractive('laboratory')">
               الدخول
@@ -1074,6 +1162,7 @@ window.MEDApp = (() => {
             <div class="interactive-icon">🩸</div>
             <h3>Hematology Practical</h3>
             <p>تعلم تطبيقات علم الدم</p>
+
             <button class="btn btn-primary"
               onclick="MEDApp.openInteractive('hematology')">
               الدخول
@@ -1084,6 +1173,7 @@ window.MEDApp = (() => {
             <div class="interactive-icon">🔬</div>
             <h3>Microscopy</h3>
             <p>استكشاف العينات تحت المجهر</p>
+
             <button class="btn btn-primary"
               onclick="MEDApp.openInteractive('microscopy')">
               الدخول
@@ -1117,6 +1207,7 @@ window.MEDApp = (() => {
             <div class="interactive-icon">🫀</div>
             <h3>3D Anatomy</h3>
             <p>استكشاف تشريح جسم الإنسان</p>
+
             <button class="btn btn-primary"
               onclick="MEDApp.openInteractive('anatomy')">
               استكشاف
@@ -1127,6 +1218,7 @@ window.MEDApp = (() => {
             <div class="interactive-icon">🩸</div>
             <h3>Cell Morphology</h3>
             <p>التعرف على أشكال الخلايا</p>
+
             <button class="btn btn-primary"
               onclick="MEDApp.openInteractive('morphology')">
               استكشاف
@@ -1137,6 +1229,7 @@ window.MEDApp = (() => {
             <div class="interactive-icon">🧬</div>
             <h3>Molecular Biology</h3>
             <p>استكشاف الجزيئات والعمليات الحيوية</p>
+
             <button class="btn btn-primary"
               onclick="MEDApp.openInteractive('molecular')">
               استكشاف
@@ -1147,6 +1240,7 @@ window.MEDApp = (() => {
             <div class="interactive-icon">💉</div>
             <h3>Injection Simulator</h3>
             <p>محاكاة تعليمية لطرق الحقن</p>
+
             <button class="btn btn-primary"
               onclick="MEDApp.openInteractive('injection')">
               استكشاف
@@ -1229,7 +1323,8 @@ window.MEDApp = (() => {
             exams.length
               ? exams.map(exam => {
                   const specialty = specialties.find(
-                    item => item.id === exam.specialtyID
+                    item => String(item.id) ===
+                    String(getSpecialtyID(exam))
                   );
 
                   return `
@@ -1239,22 +1334,18 @@ window.MEDApp = (() => {
                       <div class="exam-card-icon">📝</div>
 
                       <h3>
-                        ${escapeHTML(
-                          exam.titleAr ||
-                          exam.name ||
-                          ""
-                        )}
+                        ${escapeHTML(getExamTitleAr(exam))}
                       </h3>
 
                       <p>
-                        ${escapeHTML(exam.titleEn || "")}
+                        ${escapeHTML(getExamTitleEn(exam))}
                       </p>
 
                       <span class="exam-specialty">
                         ${escapeHTML(
-                          specialty?.nameAr ||
-                          specialty?.name ||
-                          ""
+                          specialty
+                            ? getSpecialtyNameAr(specialty)
+                            : "تخصص غير محدد"
                         )}
                       </span>
 
@@ -1264,7 +1355,7 @@ window.MEDApp = (() => {
                         </span>
 
                         <span>
-                          ${exam.duration || 30} دقيقة
+                          ${Number(exam.duration || 30)} دقيقة
                         </span>
                       </div>
 
@@ -1279,6 +1370,7 @@ window.MEDApp = (() => {
                 <div class="empty-state">
                   <h3>لا توجد امتحانات</h3>
                   <p>يمكن إنشاء الامتحانات من إدارة المحتوى.</p>
+
                   <button class="btn btn-primary"
                     onclick="MEDApp.navigate('admin')">
                     إدارة الامتحانات
@@ -1294,15 +1386,16 @@ window.MEDApp = (() => {
   }
 
   function startExam(id) {
-    if (EXAMS && typeof EXAMS.startExam === "function") {
-      try {
-        EXAMS.startExam(id);
-      } catch (error) {
-        console.error("Exam start error:", error);
-        showToast("تعذر بدء الامتحان", "error");
-      }
-    } else {
+    if (typeof EXAMS?.startExam !== "function") {
       showToast("نظام الامتحانات غير جاهز", "error");
+      return;
+    }
+
+    try {
+      EXAMS.startExam(id);
+    } catch (error) {
+      console.error("Exam start error:", error);
+      showToast("تعذر بدء الامتحان", "error");
     }
   }
 
@@ -1338,7 +1431,13 @@ window.MEDApp = (() => {
   function renderFavoritesPage() {
     const container = getPageContainer();
 
-    const favorites = STORAGE?.getFavorites?.() || [];
+    let favorites = [];
+
+    try {
+      favorites = STORAGE?.getFavorites?.() || [];
+    } catch (error) {
+      console.error("Favorites error:", error);
+    }
 
     container.innerHTML = `
       <div class="page-content">
@@ -1384,7 +1483,14 @@ window.MEDApp = (() => {
 
   function renderNotesPage() {
     const container = getPageContainer();
-    const notes = STORAGE?.getNotes?.() || [];
+
+    let notes = [];
+
+    try {
+      notes = STORAGE?.getNotes?.() || [];
+    } catch (error) {
+      console.error("Notes error:", error);
+    }
 
     container.innerHTML = `
       <div class="page-content">
@@ -1460,12 +1566,15 @@ window.MEDApp = (() => {
 
         <div class="form-group">
           <label for="note-title">عنوان الملاحظة</label>
-          <input type="text" id="note-title"
+
+          <input type="text"
+            id="note-title"
             placeholder="عنوان الملاحظة">
         </div>
 
         <div class="form-group">
           <label for="note-content">الملاحظة</label>
+
           <textarea id="note-content"
             rows="6"
             placeholder="اكتب ملاحظتك هنا..."></textarea>
@@ -1502,7 +1611,7 @@ window.MEDApp = (() => {
       return;
     }
 
-    if (!STORAGE || typeof STORAGE.addNote !== "function") {
+    if (typeof STORAGE?.addNote !== "function") {
       showToast("نظام الملاحظات غير جاهز", "error");
       return;
     }
@@ -1526,7 +1635,9 @@ window.MEDApp = (() => {
   }
 
   function deleteNote(id) {
-    if (!confirm("هل تريد حذف الملاحظة؟")) return;
+    if (!confirm("هل تريد حذف الملاحظة؟")) {
+      return;
+    }
 
     try {
       STORAGE?.deleteNote?.(id);
@@ -1643,7 +1754,6 @@ window.MEDApp = (() => {
       const theme = event.target.value;
 
       STORAGE?.updateSettings?.({ theme });
-
       setTheme(theme);
 
       showToast("تم تغيير المظهر");
@@ -1663,23 +1773,57 @@ window.MEDApp = (() => {
   }
 
   /* =======================================================
-     BACKUP
+     BACKUP EXPORT
   ======================================================= */
 
   function exportBackup() {
-    if (STORAGE && typeof STORAGE.exportBackup === "function") {
-      try {
-        STORAGE.exportBackup();
-        showToast("تم تجهيز النسخة الاحتياطية");
-
-      } catch (error) {
-        console.error("Backup export error:", error);
-        showToast("تعذر تصدير النسخة الاحتياطية", "error");
-      }
-    } else {
+    if (typeof STORAGE?.exportBackup !== "function") {
       showToast("ميزة النسخ الاحتياطي غير جاهزة", "error");
+      return;
+    }
+
+    try {
+      const backup = STORAGE.exportBackup();
+
+      if (!backup) {
+        throw new Error("Backup data is empty");
+      }
+
+      const json = JSON.stringify(backup, null, 2);
+      const blob = new Blob(
+        [json],
+        { type: "application/json;charset=utf-8" }
+      );
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      const date = new Date()
+        .toISOString()
+        .slice(0, 10);
+
+      link.href = url;
+      link.download = `Medical-Learning-Hub-Backup-${date}.json`;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => {
+        URL.revokeObjectURL(url);
+      }, 1500);
+
+      showToast("تم تنزيل النسخة الاحتياطية");
+
+    } catch (error) {
+      console.error("Backup export error:", error);
+      showToast("تعذر تصدير النسخة الاحتياطية", "error");
     }
   }
+
+  /* =======================================================
+     BACKUP IMPORT
+  ======================================================= */
 
   function importBackup() {
     const input = document.createElement("input");
@@ -1698,13 +1842,25 @@ window.MEDApp = (() => {
         try {
           const backup = JSON.parse(event.target.result);
 
-          if (!STORAGE || typeof STORAGE.restoreBackup !== "function") {
+          if (!backup || typeof backup !== "object") {
+            throw new Error("Invalid backup file");
+          }
+
+          if (typeof STORAGE?.restoreBackup !== "function") {
             throw new Error("Restore function unavailable");
           }
 
-          STORAGE.restoreBackup(backup);
+          const result = STORAGE.restoreBackup(backup);
 
-          showToast("تم استعادة النسخة الاحتياطية");
+          if (result && result.success === false) {
+            throw new Error(
+              result.message || "Restore failed"
+            );
+          }
+
+          showToast(
+            result?.message || "تم استعادة النسخة الاحتياطية"
+          );
 
           setTimeout(() => {
             location.reload();
@@ -1714,10 +1870,14 @@ window.MEDApp = (() => {
           console.error("Backup restore error:", error);
 
           showToast(
-            "ملف النسخة الاحتياطية غير صحيح",
+            "ملف النسخة الاحتياطية غير صحيح أو تعذر استعادته",
             "error"
           );
         }
+      };
+
+      reader.onerror = () => {
+        showToast("تعذر قراءة الملف", "error");
       };
 
       reader.readAsText(file);
@@ -1725,6 +1885,10 @@ window.MEDApp = (() => {
 
     input.click();
   }
+
+  /* =======================================================
+     CLEAR DATA
+  ======================================================= */
 
   function clearData() {
     const confirmed = confirm(
@@ -1734,21 +1898,18 @@ window.MEDApp = (() => {
     if (!confirmed) return;
 
     try {
-      if (
-        STORAGE &&
-        typeof STORAGE.clearAllData === "function"
-      ) {
-        STORAGE.clearAllData();
-
-        showToast("تم حذف البيانات");
-
-        setTimeout(() => {
-          location.reload();
-        }, 1000);
-
-      } else {
+      if (typeof STORAGE?.clearAllData !== "function") {
         showToast("ميزة حذف البيانات غير متاحة", "error");
+        return;
       }
+
+      STORAGE.clearAllData();
+
+      showToast("تم حذف البيانات");
+
+      setTimeout(() => {
+        location.reload();
+      }, 1000);
 
     } catch (error) {
       console.error("Clear data error:", error);
@@ -1791,15 +1952,12 @@ window.MEDApp = (() => {
   }
 
   function closeSidebar() {
-    const sidebar = $("#sidebar");
-    const overlay = $("#sidebar-overlay");
-
-    sidebar?.classList.remove("open");
-    overlay?.classList.remove("active");
+    $("#sidebar")?.classList.remove("open");
+    $("#sidebar-overlay")?.classList.remove("active");
   }
 
   /* =======================================================
-     EVENTS
+     GLOBAL EVENTS
   ======================================================= */
 
   function bindGlobalEvents() {
@@ -1807,10 +1965,12 @@ window.MEDApp = (() => {
 
     globalEventsBound = true;
 
-    $("#login-form")?.addEventListener(
-      "submit",
-      handleLogin
-    );
+    const loginForm = $("#login-form");
+
+    if (loginForm && !loginForm.dataset.medAppBound) {
+      loginForm.dataset.medAppBound = "true";
+      loginForm.addEventListener("submit", handleLogin);
+    }
 
     $("#sidebar-toggle")?.addEventListener(
       "click",
@@ -1856,6 +2016,10 @@ window.MEDApp = (() => {
     });
   }
 
+  /* =======================================================
+     THEME TOGGLE
+  ======================================================= */
+
   function toggleTheme() {
     const settings = getSettings();
 
@@ -1886,18 +2050,17 @@ window.MEDApp = (() => {
   ======================================================= */
 
   function openLesson(id) {
-    if (LESSONS && typeof LESSONS.openLesson === "function") {
-      try {
-        LESSONS.openLesson(id);
-      } catch (error) {
-        console.error("Lesson opening error:", error);
-        showToast("تعذر فتح الدرس", "error");
-      }
-
+    if (typeof LESSONS?.openLesson !== "function") {
+      showToast("نظام الدروس غير جاهز", "error");
       return;
     }
 
-    showToast("نظام الدروس غير جاهز", "error");
+    try {
+      LESSONS.openLesson(id);
+    } catch (error) {
+      console.error("Lesson opening error:", error);
+      showToast("تعذر فتح الدرس", "error");
+    }
   }
 
   /* =======================================================
@@ -1961,7 +2124,10 @@ document.addEventListener("DOMContentLoaded", () => {
   MEDApp.init();
 });
 
-/* Safety fallback: prevent infinite loading screen */
+/* =========================================================
+   LOADING SAFETY
+========================================================= */
+
 window.addEventListener("load", () => {
   setTimeout(() => {
     const loading = document.getElementById("loading-screen");
@@ -1973,11 +2139,20 @@ window.addEventListener("load", () => {
   }, 2500);
 });
 
-/* Report JavaScript errors */
+/* =========================================================
+   ERROR REPORTING
+========================================================= */
+
 window.addEventListener("error", event => {
-  console.error("Global application error:", event.error || event.message);
+  console.error(
+    "Global application error:",
+    event.error || event.message
+  );
 });
 
 window.addEventListener("unhandledrejection", event => {
-  console.error("Unhandled promise rejection:", event.reason);
+  console.error(
+    "Unhandled promise rejection:",
+    event.reason
+  );
 });
