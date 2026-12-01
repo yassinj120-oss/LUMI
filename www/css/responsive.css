@@ -1,532 +1,649 @@
 /* =========================================================
-   MEDICAL LEARNING PLATFORM
-   RESPONSIVE STYLESHEET
+   MEDLAB ACADEMY
+   Responsive Design
+   File: www/css/responsive.css
    ========================================================= */
 
+/* ---------- Large screens ---------- */
 
-/* =========================
-   LARGE TABLETS
-========================= */
-
-@media (max-width: 1200px) {
-
-    :root {
-        --sidebar-width: 240px;
+@media (max-width: 1400px) {
+    .dashboard-main-layout {
+        grid-template-columns: 1fr;
     }
 
-    .page-container {
-        padding: 25px;
+    .student-progress-panel {
+        width: 100%;
     }
 
-    .grid-4 {
+    .quick-access-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .specialties-grid,
+    .specialty-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    .grid-3 {
+    .library-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* ---------- Laptop ---------- */
+
+@media (max-width: 1200px) {
+    .sidebar {
+        width: 250px;
+    }
+
+    .main-content {
+        margin-right: 250px;
+    }
+
+    .dashboard-hero {
+        padding: 35px;
+    }
+
+    .hero-content {
+        max-width: 65%;
+    }
+
+    .hero-visual {
+        width: 35%;
+    }
+
+    .quick-access-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-}
-
-
-/* =========================
-   TABLETS
-========================= */
-
-@media (max-width: 992px) {
-
-    :root {
-        --sidebar-width: 240px;
+    .specialties-grid,
+    .specialty-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .interactive-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ---------- Tablets ---------- */
+
+@media (max-width: 992px) {
     .sidebar {
         position: fixed;
         top: 0;
         right: 0;
-        bottom: 0;
-
         height: 100vh;
-
-        transform: translateX(100%);
-
+        height: 100dvh;
+        z-index: 1000;
+        width: 280px;
+        max-width: 85vw;
+        transform: translateX(110%);
+        transition: transform 0.3s ease;
         box-shadow: none;
     }
 
+    .sidebar.active,
     .sidebar.open {
         transform: translateX(0);
-
-        box-shadow:
-            -15px 0 40px rgba(7, 21, 41, 0.2);
+        box-shadow: -20px 0 60px rgba(0, 0, 0, 0.3);
     }
 
     .main-content {
+        margin-right: 0;
         width: 100%;
     }
 
+    .sidebar-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        background: rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(3px);
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .sidebar-overlay.active,
+    .sidebar-overlay.show {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .sidebar-close {
+        display: flex;
+    }
+
     .topbar {
-        padding: 0 20px;
+        padding: 12px 20px;
     }
 
-    .page-container {
-        padding: 22px;
+    .topbar-title {
+        font-size: 20px;
     }
 
-    .grid-4 {
+    .topbar-search {
+        max-width: 250px;
+    }
+
+    .dashboard-hero {
+        min-height: 300px;
+    }
+
+    .hero-content {
+        max-width: 70%;
+    }
+
+    .hero-visual {
+        opacity: 0.6;
+        width: 30%;
+    }
+
+    .dashboard-main-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .student-progress-panel {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .progress-circle-container {
+        margin: 0;
+    }
+
+    .student-level {
+        margin-top: 0;
+    }
+
+    .library-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .exam-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
-
-/* =========================
-   MOBILE SIDEBAR OVERLAY
-========================= */
-
-.sidebar-overlay {
-    position: fixed;
-    inset: 0;
-
-    background: rgba(7, 21, 41, 0.55);
-
-    z-index: 90;
-
-    opacity: 0;
-    visibility: hidden;
-
-    transition: 0.25s ease;
-}
-
-.sidebar-overlay.active {
-    opacity: 1;
-    visibility: visible;
-}
-
-
-/* =========================
-   MOBILE
-========================= */
+/* ---------- Mobile ---------- */
 
 @media (max-width: 768px) {
-
     body {
         font-size: 14px;
     }
 
-    /* LOGIN */
+    .loading-content {
+        padding: 20px;
+    }
+
+    .loading-logo {
+        width: 100px;
+        height: 100px;
+    }
+
+    /* Login */
 
     .login-page {
-        padding: 25px 15px;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: 20px 15px;
     }
 
     .login-container {
-        max-width: 430px;
+        width: 100%;
+        max-width: 480px;
+    }
+
+    .login-brand {
+        margin-bottom: 25px;
+    }
+
+    .brand-logo {
+        width: 90px;
+        height: 90px;
+    }
+
+    .login-brand h1 {
+        font-size: 27px;
+    }
+
+    .login-subtitle {
+        font-size: 14px;
     }
 
     .login-card {
         padding: 25px 20px;
-        border-radius: 22px;
-    }
-
-    .login-brand h1 {
-        font-size: 19px;
-    }
-
-    .brand-logo {
-        width: 70px;
-        height: 70px;
+        border-radius: 20px;
     }
 
     .login-card-header h2 {
-        font-size: 21px;
+        font-size: 23px;
     }
 
     .login-features {
         grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
+        gap: 12px;
     }
 
-
-    /* SIDEBAR */
-
-    .sidebar {
-        width: 270px;
-        min-width: 270px;
+    .login-feature {
+        padding: 12px;
     }
 
-    .sidebar-brand {
-        padding: 20px;
+    .login-bottom {
+        margin-top: 20px;
     }
 
-
-    /* TOPBAR */
+    /* Topbar */
 
     .topbar {
-        height: 65px;
         min-height: 65px;
-
-        padding: 0 15px;
-    }
-
-    .topbar-right {
+        padding: 10px 14px;
         gap: 10px;
     }
 
     .topbar-left {
-        gap: 8px;
+        gap: 10px;
+        min-width: 0;
     }
 
-    .icon-button {
-        width: 38px;
-        height: 38px;
-
-        font-size: 16px;
+    .sidebar-toggle {
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
     }
 
-    .breadcrumb {
-        font-size: 12px;
-        gap: 6px;
+    .topbar-title {
+        font-size: 17px;
+        white-space: nowrap;
     }
 
-    .topbar-user {
+    .topbar-search {
         display: none;
     }
 
+    .topbar-actions {
+        gap: 7px;
+    }
 
-    /* PAGE */
+    .topbar-icon-button,
+    .language-button {
+        width: 38px;
+        height: 38px;
+    }
+
+    .topbar-student-info {
+        display: none;
+    }
+
+    .topbar-avatar {
+        width: 38px;
+        height: 38px;
+    }
+
+    /* Main page */
 
     .page-container {
-        padding: 18px 15px;
+        padding: 15px;
     }
 
-    .page-heading {
-        margin-bottom: 22px;
+    .dashboard-page {
+        padding: 0;
     }
 
-    .page-heading h1 {
-        font-size: 23px;
+    .dashboard-hero {
+        padding: 25px 20px;
+        min-height: auto;
+        border-radius: 20px;
     }
 
-    .page-heading p {
+    .hero-content {
+        max-width: 100%;
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-brand {
+        font-size: 22px;
+    }
+
+    .hero-description {
+        font-size: 14px;
+        line-height: 1.9;
+    }
+
+    .hero-tagline {
         font-size: 13px;
     }
 
-
-    /* GRID */
-
-    .grid-4,
-    .grid-3 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px;
+    .hero-visual {
+        display: none;
     }
 
-    .grid-2 {
-        grid-template-columns: 1fr;
-        gap: 14px;
-    }
-
-
-    /* CARDS */
-
-    .card {
-        padding: 18px;
-        border-radius: 17px;
-    }
-
-    .card-title {
-        font-size: 16px;
-    }
-
-    .section-heading {
-        align-items: flex-start;
+    .hero-buttons {
         flex-direction: column;
+        align-items: stretch;
         gap: 10px;
     }
 
-    .section-heading h2 {
-        font-size: 18px;
+    .hero-primary-button,
+    .hero-secondary-button {
+        width: 100%;
+        justify-content: center;
     }
 
+    /* Quick access */
 
-    /* SPECIALTY */
-
-    .specialty-card-cover {
-        height: 120px;
+    .quick-access-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
     }
 
-    .specialty-card-content {
+    .quick-access-card {
+        padding: 16px 12px;
+        min-height: 125px;
+    }
+
+    .quick-access-icon {
+        width: 45px;
+        height: 45px;
+    }
+
+    /* Dashboard sections */
+
+    .dashboard-main-layout {
+        gap: 15px;
+    }
+
+    .student-progress-panel {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .progress-circle-container {
+        margin: 15px auto;
+    }
+
+    .student-level {
+        margin-top: 15px;
+        text-align: center;
+    }
+
+    .dashboard-section {
+        margin-top: 25px;
+    }
+
+    .section-header {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .section-header h2 {
+        font-size: 19px;
+    }
+
+    .section-view-all {
+        font-size: 12px;
+    }
+
+    .specialties-grid,
+    .specialty-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .specialty-card {
+        min-height: 150px;
         padding: 15px;
+    }
+
+    .specialty-info h3 {
+        font-size: 14px;
+    }
+
+    .specialty-info p {
+        font-size: 12px;
     }
 
     .specialty-icon {
         width: 45px;
         height: 45px;
-
-        border-radius: 13px;
-
-        font-size: 21px;
-        margin-bottom: 10px;
     }
 
-    .specialty-card h3 {
-        font-size: 14px;
+    /* Library */
+
+    .library-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
     }
 
-    .specialty-card p {
-        font-size: 11px;
+    .library-card {
+        border-radius: 15px;
     }
 
-    .specialty-meta {
+    .library-card-image {
+        height: 130px;
+    }
+
+    /* Interactive */
+
+    .interactive-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .interactive-card {
+        padding: 15px;
+    }
+
+    .interactive-image {
+        height: 130px;
+    }
+
+    /* Lessons */
+
+    .lesson-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .lesson-card {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .lesson-cover {
+        height: 180px;
+    }
+
+    .lesson-card-content {
+        padding: 16px;
+    }
+
+    /* Exams */
+
+    .exam-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .exam-card {
+        padding: 18px;
+    }
+
+    .exam-meta {
         flex-wrap: wrap;
         gap: 8px;
     }
 
+    /* Notes */
 
-    /* LESSONS */
-
-    .lesson-image {
-        height: 145px;
-    }
-
-    .lesson-content {
-        padding: 15px;
-    }
-
-    .lesson-content h3 {
-        font-size: 14px;
-    }
-
-    .lesson-content p {
-        font-size: 11px;
-    }
-
-
-    /* INTERACTIVE */
-
-    .interactive-card {
-        padding: 20px;
-    }
-
-    .interactive-card h3 {
-        font-size: 16px;
-    }
-
-    .interactive-card p {
-        font-size: 12px;
-    }
-
-
-    /* ADMIN */
-
-    .admin-panel {
-        padding: 18px;
-    }
-
-    .admin-toolbar {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .admin-actions {
-        width: 100%;
-    }
-
-    .admin-actions .btn {
-        flex: 1;
-    }
-
-
-    /* SEARCH */
-
-    .search-box {
-        max-width: 100%;
-    }
-
-
-    /* MODAL */
-
-    .modal-overlay {
-        padding: 12px;
-    }
-
-    .modal-container {
-        max-height: 92vh;
-        border-radius: 18px;
-    }
-
-    .modal-header {
-        padding: 18px;
-    }
-
-    .modal-content {
-        padding: 18px;
-    }
-
-    .modal-footer {
-        padding: 15px 18px;
-    }
-
-
-    /* TABLE */
-
-    .table-container {
-        border-radius: 12px;
-    }
-
-
-    /* TOAST */
-
-    .toast-container {
-        left: 15px;
-        right: 15px;
-        bottom: 15px;
-    }
-
-    .toast {
-        width: 100%;
-        max-width: none;
-    }
-
-}
-
-
-/* =========================
-   SMALL MOBILE
-========================= */
-
-@media (max-width: 480px) {
-
-    .page-container {
-        padding: 14px 12px;
-    }
-
-    .topbar {
-        padding: 0 12px;
-    }
-
-    .breadcrumb {
-        max-width: 180px;
-        overflow: hidden;
-        white-space: nowrap;
-    }
-
-    .grid-4,
-    .grid-3 {
+    .notes-grid {
         grid-template-columns: 1fr;
         gap: 12px;
     }
 
-    .specialty-card {
-        display: flex;
-        align-items: stretch;
+    /* Settings */
+
+    .settings-card {
+        padding: 18px;
     }
 
-    .specialty-card-cover {
-        width: 115px;
-        min-width: 115px;
-        height: auto;
-        min-height: 140px;
+    .settings-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
     }
 
-    .specialty-card-content {
-        flex: 1;
-        padding: 14px;
-    }
+    /* Footer */
 
-    .specialty-icon {
-        width: 38px;
-        height: 38px;
-        font-size: 18px;
+    .main-footer {
+        padding: 20px 15px;
+        font-size: 12px;
+        text-align: center;
     }
-
-    .specialty-card h3 {
-        font-size: 13px;
-    }
-
-    .specialty-card p {
-        font-size: 10px;
-        line-height: 1.7;
-    }
-
-    .specialty-meta {
-        font-size: 10px;
-    }
-
-    .login-card {
-        padding: 22px 17px;
-    }
-
-    .login-features {
-        gap: 8px;
-    }
-
-    .login-feature {
-        padding: 10px 5px;
-        font-size: 11px;
-    }
-
-    .page-heading h1 {
-        font-size: 21px;
-    }
-
-    .section-heading h2 {
-        font-size: 17px;
-    }
-
-    .btn {
-        padding: 11px 15px;
-        font-size: 13px;
-    }
-
 }
 
+/* ---------- Small mobile ---------- */
 
-/* =========================
-   VERY SMALL SCREENS
-========================= */
-
-@media (max-width: 360px) {
-
-    .sidebar {
-        width: 250px;
-        min-width: 250px;
+@media (max-width: 480px) {
+    .login-card {
+        padding: 20px 15px;
     }
 
     .login-brand h1 {
-        font-size: 17px;
+        font-size: 23px;
     }
 
-    .login-card-header h2 {
+    .login-features {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar {
+        padding: 8px 10px;
+    }
+
+    .topbar-title {
+        font-size: 15px;
+    }
+
+    .topbar-actions {
+        gap: 4px;
+    }
+
+    .topbar-icon-button,
+    .language-button {
+        width: 34px;
+        height: 34px;
+    }
+
+    .page-container {
+        padding: 12px;
+    }
+
+    .dashboard-hero {
+        padding: 22px 16px;
+    }
+
+    .hero-brand {
         font-size: 19px;
     }
 
-    .form-group input {
-        height: 48px;
+    .hero-description {
+        font-size: 13px;
     }
 
-    .topbar-left {
-        gap: 5px;
+    .quick-access-grid {
+        gap: 10px;
     }
 
-    .icon-button {
-        width: 35px;
-        height: 35px;
+    .quick-access-card {
+        padding: 13px 10px;
+        min-height: 115px;
     }
 
+    .specialties-grid,
+    .specialty-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .specialty-card {
+        min-height: auto;
+    }
+
+    .library-grid,
+    .interactive-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .library-card-image,
+    .interactive-image {
+        height: 180px;
+    }
+
+    .section-header h2 {
+        font-size: 17px;
+    }
+
+    .modal-container {
+        width: calc(100% - 20px);
+        max-height: 90vh;
+        max-height: 90dvh;
+        margin: 10px;
+        border-radius: 18px;
+    }
+
+    .modal-header {
+        padding: 15px;
+    }
+
+    .modal-content {
+        padding: 15px;
+    }
+
+    .modal-footer {
+        padding: 15px;
+        flex-wrap: wrap;
+    }
 }
 
+/* ---------- Extra small screens ---------- */
 
-/* =========================
-   LANDSCAPE MOBILE
-========================= */
+@media (max-width: 360px) {
+    .topbar-title {
+        display: none;
+    }
 
-@media (max-height: 500px) and (orientation: landscape) {
+    .quick-access-grid {
+        grid-template-columns: 1fr;
+    }
 
+    .login-brand h1 {
+        font-size: 21px;
+    }
+
+    .dashboard-hero {
+        padding: 18px 14px;
+    }
+
+    .hero-brand {
+        font-size: 17px;
+    }
+}
+
+/* ---------- Landscape mobile ---------- */
+
+@media (max-width: 900px) and (orientation: landscape) {
     .login-page {
-        align-items: flex-start;
+        padding: 15px;
     }
 
     .login-container {
-        max-width: 650px;
+        max-width: 700px;
     }
 
     .login-brand {
@@ -534,56 +651,54 @@
     }
 
     .brand-logo {
-        width: 55px;
-        height: 55px;
-        margin-bottom: 10px;
-    }
-
-    .login-card {
-        padding: 20px;
+        width: 70px;
+        height: 70px;
     }
 
     .login-features {
-        margin-top: 15px;
+        grid-template-columns: repeat(4, 1fr);
     }
-
 }
 
+/* ---------- Touch improvements ---------- */
 
-/* =========================
-   PRINT
-========================= */
-
-@media print {
-
-    .sidebar,
-    .topbar,
-    .sidebar-overlay,
-    .modal-overlay,
-    .toast-container,
-    .logout-button {
-        display: none !important;
+@media (hover: none) and (pointer: coarse) {
+    button,
+    .nav-item,
+    .quick-access-card,
+    .specialty-card,
+    .lesson-card,
+    .exam-card,
+    .interactive-card {
+        -webkit-tap-highlight-color: transparent;
     }
 
-    .main-app {
-        display: block;
+    button,
+    .nav-item,
+    .quick-access-card,
+    .specialty-card {
+        min-height: 44px;
     }
+}
 
-    .main-content {
-        width: 100%;
-    }
+/* ---------- Prevent horizontal overflow ---------- */
 
-    .page-container {
-        padding: 0;
-    }
+html,
+body,
+.main-app,
+.main-content,
+.page-container {
+    max-width: 100%;
+    overflow-x: hidden;
+}
 
-    body {
-        background: white;
-    }
+img {
+    max-width: 100%;
+    height: auto;
+}
 
-    .card {
-        box-shadow: none;
-        border: 1px solid #ddd;
-    }
-
+input,
+textarea,
+select {
+    max-width: 100%;
 }
