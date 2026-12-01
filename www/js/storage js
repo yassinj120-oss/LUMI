@@ -1,12 +1,16 @@
 /* =========================================================
-   MEDICAL LEARNING HUB
+   MEDLAB ACADEMY
    STORAGE SYSTEM
    File: www/js/storage.js
-   Local Storage Database
+   Local Storage Database - Revised
 ========================================================= */
 
 (function () {
   "use strict";
+
+  /* =======================================================
+     STORAGE KEYS
+  ======================================================= */
 
   const KEYS = {
     student: "medicalPlatform_student",
@@ -21,13 +25,18 @@
     history: "medicalPlatform_history"
   };
 
+  /* =======================================================
+     DEFAULT SETTINGS
+  ======================================================= */
+
   const DEFAULT_SETTINGS = {
-    platformName: "Medical Learning Hub",
-    platformNameArabic: "المنصة الطبية التعليمية",
+    platformName: "MEDLAB ACADEMY",
+    platformNameArabic: "الأكاديمية الطبية المختبرية",
     theme: "dark",
     language: "ar",
     notifications: true,
     sound: false,
+
     examSettings: {
       showResults: true,
       showCorrectAnswers: true,
@@ -50,6 +59,18 @@
     );
   }
 
+  function now() {
+    return new Date().toISOString();
+  }
+
+  function normalizeArray(value) {
+    return Array.isArray(value) ? value : [];
+  }
+
+  function normalizeText(value) {
+    return String(value ?? "").trim();
+  }
+
   function getData(key, fallback = null) {
     try {
       const value = localStorage.getItem(key);
@@ -60,7 +81,7 @@
 
       return JSON.parse(value);
     } catch (error) {
-      console.error("Storage read error:", key, error);
+      console.error("MEDStorage read error:", key, error);
       return fallback;
     }
   }
@@ -70,7 +91,7 @@
       localStorage.setItem(key, JSON.stringify(value));
       return true;
     } catch (error) {
-      console.error("Storage write error:", key, error);
+      console.error("MEDStorage write error:", key, error);
       return false;
     }
   }
@@ -80,17 +101,15 @@
       localStorage.removeItem(key);
       return true;
     } catch (error) {
-      console.error("Storage remove error:", key, error);
+      console.error("MEDStorage remove error:", key, error);
       return false;
     }
   }
 
-  function normalizeArray(value) {
-    return Array.isArray(value) ? value : [];
-  }
-
-  function now() {
-    return new Date().toISOString();
+  function sortByOrder(items) {
+    return normalizeArray(items).sort(
+      (a, b) => Number(a.order || 0) - Number(b.order || 0)
+    );
   }
 
   /* =======================================================
@@ -102,13 +121,27 @@
       return false;
     }
 
+    const oldStudent = getStudent();
+
     const normalizedStudent = {
-      id: student.id || createID("student"),
-      name: String(student.name || "").trim(),
-      code: String(student.code || "").trim(),
+      ...oldStudent,
+      ...student,
+
+      id: student.id || oldStudent?.id || createID("student"),
+
+      name: normalizeText(student.name),
+
+      code: normalizeText(student.code),
+
       avatar: student.avatar || "",
+
       role: student.role || "student",
-      createdAt: student.createdAt || now(),
+
+      createdAt:
+        student.createdAt ||
+        oldStudent?.createdAt ||
+        now(),
+
       lastLogin: now()
     };
 
@@ -158,36 +191,71 @@
   }
 
   function getSpecialty(id) {
-    return getSpecialties().find(
-      item => String(item.id) === String(id)
-    ) || null;
+    return (
+      getSpecialties().find(
+        item => String(item.id) === String(id)
+      ) || null
+    );
+  }
+
+  /* Compatibility alias */
+  function getSpecialtyByID(id) {
+    return getSpecialty(id);
   }
 
   function addSpecialty(specialty) {
-    if (!specialty) return null;
+    if (!specialty || typeof specialty !== "object") {
+      return null;
+    }
 
     const items = getSpecialties();
 
+    const nameArabic =
+      specialty.nameArabic ||
+      specialty.nameAr ||
+      specialty.name ||
+      "";
+
+    const nameEnglish =
+      specialty.nameEnglish ||
+      specialty.nameEn ||
+      "";
+
     const newItem = {
       id: specialty.id || createID("specialty"),
-      name: specialty.name || specialty.nameArabic || "",
-      nameArabic:
-        specialty.nameArabic ||
-        specialty.nameAr ||
-        specialty.name ||
-        "",
-      nameEnglish:
-        specialty.nameEnglish ||
-        specialty.nameEn ||
-        "",
+
+      name: specialty.name || nameArabic,
+
+      nameArabic,
+      nameAr: nameArabic,
+
+      nameEnglish,
+      nameEn: nameEnglish,
+
       description: specialty.description || "",
-      descriptionArabic: specialty.descriptionArabic || "",
-      descriptionEnglish: specialty.descriptionEnglish || "",
+
+      descriptionArabic:
+        specialty.descriptionArabic ||
+        specialty.descriptionAr ||
+        "",
+
+      descriptionEnglish:
+        specialty.descriptionEnglish ||
+        specialty.descriptionEn ||
+        "",
+
       icon: specialty.icon || "🎓",
+
       iconImage: specialty.iconImage || "",
+
+      image: specialty.image || specialty.iconImage || "",
+
       active: specialty.active !== false,
+
       order: specialty.order ?? items.length + 1,
+
       createdAt: specialty.createdAt || now(),
+
       updatedAt: now()
     };
 
@@ -203,23 +271,71 @@
       item => String(item.id) === String(id)
     );
 
-    if (index === -1) return false;
+    if (index === -1) {
+      return false;
+    }
 
-    items[index] = {
+    const updated = {
       ...items[index],
       ...updates,
       updatedAt: now()
     };
 
+    if (updates.nameArabic || updates.nameAr) {
+      const arabicName =
+        updates.nameArabic || updates.nameAr;
+
+      updated.nameArabic = arabicName;
+      updated.nameAr = arabicName;
+    }
+
+    if (updates.nameEnglish || updates.nameEn) {
+      const englishName =
+        updates.nameEnglish || updates.nameEn;
+
+      updated.nameEnglish = englishName;
+      updated.nameEn = englishName;
+    }
+
+    items[index] = updated;
+
     return saveSpecialties(items);
   }
 
   function deleteSpecialty(id) {
-    const items = getSpecialties().filter(
+    const specialties = getSpecialties().filter(
       item => String(item.id) !== String(id)
     );
 
-    return saveSpecialties(items);
+    const lessons = getLessons().filter(
+      item => String(item.specialtyId) !== String(id)
+    );
+
+    const exams = getExams().filter(
+      item => String(item.specialtyId) !== String(id)
+    );
+
+    const favorites = getFavorites().filter(
+      item => String(item.specialtyId) !== String(id)
+    );
+
+    const notes = getNotes().filter(
+      item => String(item.specialtyId) !== String(id)
+    );
+
+    const successSpecialties = saveSpecialties(specialties);
+    const successLessons = saveLessons(lessons);
+    const successExams = saveExams(exams);
+    const successFavorites = setData(KEYS.favorites, favorites);
+    const successNotes = setData(KEYS.notes, notes);
+
+    return (
+      successSpecialties &&
+      successLessons &&
+      successExams &&
+      successFavorites &&
+      successNotes
+    );
   }
 
   /* =======================================================
@@ -240,52 +356,99 @@
   }
 
   function getLesson(id) {
-    return getLessons().find(
-      item => String(item.id) === String(id)
-    ) || null;
+    return (
+      getLessons().find(
+        item => String(item.id) === String(id)
+      ) || null
+    );
   }
 
   function getLessonsBySpecialty(specialtyId) {
-    return getLessons()
-      .filter(item =>
-        String(item.specialtyId) === String(specialtyId)
+    return sortByOrder(
+      getLessons().filter(
+        item =>
+          String(item.specialtyId) === String(specialtyId) ||
+          String(item.specialtyID) === String(specialtyId)
       )
-      .sort((a, b) =>
-        Number(a.order || 0) - Number(b.order || 0)
-      );
+    );
   }
 
   function addLesson(lesson) {
-    if (!lesson) return null;
+    if (!lesson || typeof lesson !== "object") {
+      return null;
+    }
 
     const items = getLessons();
 
+    const specialtyId =
+      lesson.specialtyId ||
+      lesson.specialtyID ||
+      "";
+
+    const titleArabic =
+      lesson.titleArabic ||
+      lesson.titleAr ||
+      "";
+
+    const titleEnglish =
+      lesson.titleEnglish ||
+      lesson.titleEn ||
+      "";
+
     const newLesson = {
       id: lesson.id || createID("lesson"),
-      specialtyId:
-        lesson.specialtyId ||
-        lesson.specialtyID ||
+
+      specialtyId,
+      specialtyID: specialtyId,
+
+      title:
+        lesson.title ||
+        titleArabic ||
+        titleEnglish ||
         "",
-      title: lesson.title || lesson.titleEnglish || "",
-      titleArabic:
-        lesson.titleArabic ||
-        lesson.titleAr ||
-        "",
-      titleEnglish:
-        lesson.titleEnglish ||
-        lesson.titleEn ||
-        "",
+
+      titleArabic,
+      titleAr: titleArabic,
+
+      titleEnglish,
+      titleEn: titleEnglish,
+
       description: lesson.description || "",
-      descriptionArabic: lesson.descriptionArabic || "",
-      descriptionEnglish: lesson.descriptionEnglish || "",
+
+      descriptionArabic:
+        lesson.descriptionArabic ||
+        lesson.descriptionAr ||
+        "",
+
+      descriptionEnglish:
+        lesson.descriptionEnglish ||
+        lesson.descriptionEn ||
+        "",
+
       content: lesson.content || "",
-      coverImage: lesson.coverImage || "",
+
+      coverImage:
+        lesson.coverImage ||
+        lesson.image ||
+        "",
+
+      image:
+        lesson.image ||
+        lesson.coverImage ||
+        "",
+
       slides: normalizeArray(lesson.slides),
+
       level: lesson.level || "beginner",
-      duration: lesson.duration || 0,
+
+      duration: Number(lesson.duration || 0),
+
       order: lesson.order ?? items.length + 1,
+
       active: lesson.active !== false,
+
       createdAt: lesson.createdAt || now(),
+
       updatedAt: now()
     };
 
@@ -301,23 +464,80 @@
       item => String(item.id) === String(id)
     );
 
-    if (index === -1) return false;
+    if (index === -1) {
+      return false;
+    }
 
-    items[index] = {
+    const updated = {
       ...items[index],
       ...updates,
       updatedAt: now()
     };
 
+    if (updates.specialtyId || updates.specialtyID) {
+      const specialtyId =
+        updates.specialtyId ||
+        updates.specialtyID;
+
+      updated.specialtyId = specialtyId;
+      updated.specialtyID = specialtyId;
+    }
+
+    if (updates.titleArabic || updates.titleAr) {
+      const titleArabic =
+        updates.titleArabic ||
+        updates.titleAr;
+
+      updated.titleArabic = titleArabic;
+      updated.titleAr = titleArabic;
+    }
+
+    if (updates.titleEnglish || updates.titleEn) {
+      const titleEnglish =
+        updates.titleEnglish ||
+        updates.titleEn;
+
+      updated.titleEnglish = titleEnglish;
+      updated.titleEn = titleEnglish;
+    }
+
+    items[index] = updated;
+
     return saveLessons(items);
   }
 
   function deleteLesson(id) {
-    const items = getLessons().filter(
+    const lessons = getLessons().filter(
       item => String(item.id) !== String(id)
     );
 
-    return saveLessons(items);
+    const exams = getExams().filter(
+      exam => String(exam.lessonId) !== String(id)
+    );
+
+    const favorites = getFavorites().filter(
+      favorite =>
+        !(
+          favorite.type === "lesson" &&
+          String(favorite.id) === String(id)
+        )
+    );
+
+    const notes = getNotes().filter(
+      note => String(note.lessonId) !== String(id)
+    );
+
+    const progress = getProgress();
+
+    delete progress[String(id)];
+
+    return (
+      saveLessons(lessons) &&
+      saveExams(exams) &&
+      setData(KEYS.favorites, favorites) &&
+      setData(KEYS.notes, notes) &&
+      setData(KEYS.progress, progress)
+    );
   }
 
   /* =======================================================
@@ -338,47 +558,85 @@
   }
 
   function getExam(id) {
-    return getExams().find(
-      item => String(item.id) === String(id)
-    ) || null;
+    return (
+      getExams().find(
+        item => String(item.id) === String(id)
+      ) || null
+    );
   }
 
   function getExamsBySpecialty(specialtyId) {
     return getExams().filter(
       item =>
-        String(item.specialtyId) === String(specialtyId)
+        String(item.specialtyId) === String(specialtyId) ||
+        String(item.specialtyID) === String(specialtyId)
+    );
+  }
+
+  function getExamsByLesson(lessonId) {
+    return getExams().filter(
+      item => String(item.lessonId) === String(lessonId)
     );
   }
 
   function addExam(exam) {
-    if (!exam) return null;
+    if (!exam || typeof exam !== "object") {
+      return null;
+    }
 
     const items = getExams();
 
+    const specialtyId =
+      exam.specialtyId ||
+      exam.specialtyID ||
+      "";
+
+    const titleArabic =
+      exam.titleArabic ||
+      exam.titleAr ||
+      "";
+
+    const titleEnglish =
+      exam.titleEnglish ||
+      exam.titleEn ||
+      "";
+
     const newExam = {
       id: exam.id || createID("exam"),
-      specialtyId:
-        exam.specialtyId ||
-        exam.specialtyID ||
-        "",
+
+      specialtyId,
+      specialtyID: specialtyId,
+
       lessonId: exam.lessonId || "",
-      title: exam.title || exam.titleEnglish || "",
-      titleArabic:
-        exam.titleArabic ||
-        exam.titleAr ||
+
+      title:
+        exam.title ||
+        titleArabic ||
+        titleEnglish ||
         "",
-      titleEnglish:
-        exam.titleEnglish ||
-        exam.titleEn ||
-        "",
+
+      titleArabic,
+      titleAr: titleArabic,
+
+      titleEnglish,
+      titleEn: titleEnglish,
+
       description: exam.description || "",
+
       type: exam.type || "mixed",
+
       questions: normalizeArray(exam.questions),
+
       duration: Number(exam.duration || 30),
-      passingScore: Number(exam.passingScore || 50),
+
+      passingScore: Number(exam.passingScore ?? 50),
+
       randomQuestions: !!exam.randomQuestions,
+
       active: exam.active !== false,
+
       createdAt: exam.createdAt || now(),
+
       updatedAt: now()
     };
 
@@ -394,23 +652,54 @@
       item => String(item.id) === String(id)
     );
 
-    if (index === -1) return false;
+    if (index === -1) {
+      return false;
+    }
 
-    items[index] = {
+    const updated = {
       ...items[index],
       ...updates,
       updatedAt: now()
     };
 
+    if (updates.specialtyId || updates.specialtyID) {
+      const specialtyId =
+        updates.specialtyId ||
+        updates.specialtyID;
+
+      updated.specialtyId = specialtyId;
+      updated.specialtyID = specialtyId;
+    }
+
+    if (updates.titleArabic || updates.titleAr) {
+      const titleArabic =
+        updates.titleArabic ||
+        updates.titleAr;
+
+      updated.titleArabic = titleArabic;
+      updated.titleAr = titleArabic;
+    }
+
+    if (updates.titleEnglish || updates.titleEn) {
+      const titleEnglish =
+        updates.titleEnglish ||
+        updates.titleEn;
+
+      updated.titleEnglish = titleEnglish;
+      updated.titleEn = titleEnglish;
+    }
+
+    items[index] = updated;
+
     return saveExams(items);
   }
 
   function deleteExam(id) {
-    const items = getExams().filter(
+    const exams = getExams().filter(
       item => String(item.id) !== String(id)
     );
 
-    return saveExams(items);
+    return saveExams(exams);
   }
 
   /* =======================================================
@@ -432,23 +721,27 @@
   }
 
   function addFavorite(item) {
-    if (!item || !item.id) return false;
+    if (!item || !item.id) {
+      return false;
+    }
 
     const favorites = getFavorites();
 
-    if (
-      favorites.some(
-        favorite =>
-          String(favorite.id) === String(item.id) &&
-          favorite.type === (item.type || "lesson")
-      )
-    ) {
+    const type = item.type || "lesson";
+
+    const exists = favorites.some(
+      favorite =>
+        String(favorite.id) === String(item.id) &&
+        favorite.type === type
+    );
+
+    if (exists) {
       return false;
     }
 
     favorites.push({
       id: item.id,
-      type: item.type || "lesson",
+      type,
       title: item.title || "",
       specialtyId: item.specialtyId || "",
       createdAt: now()
@@ -470,7 +763,9 @@
   }
 
   function toggleFavorite(item) {
-    if (!item || !item.id) return false;
+    if (!item || !item.id) {
+      return false;
+    }
 
     const type = item.type || "lesson";
 
@@ -494,17 +789,25 @@
   }
 
   function addNote(note) {
-    if (!note) return null;
+    if (!note || typeof note !== "object") {
+      return null;
+    }
 
     const notes = getNotes();
 
     const newNote = {
       id: note.id || createID("note"),
+
       title: note.title || "",
+
       content: note.content || "",
+
       specialtyId: note.specialtyId || "",
+
       lessonId: note.lessonId || "",
-      createdAt: now(),
+
+      createdAt: note.createdAt || now(),
+
       updatedAt: now()
     };
 
@@ -522,7 +825,9 @@
       item => String(item.id) === String(id)
     );
 
-    if (index === -1) return false;
+    if (index === -1) {
+      return false;
+    }
 
     notes[index] = {
       ...notes[index],
@@ -552,16 +857,20 @@
   function getLessonProgress(lessonId) {
     const progress = getProgress();
 
-    return progress[String(lessonId)] || {
-      lessonId,
-      percentage: 0,
-      completed: false,
-      lastViewed: null
-    };
+    return (
+      progress[String(lessonId)] || {
+        lessonId,
+        percentage: 0,
+        completed: false,
+        lastViewed: null
+      }
+    );
   }
 
   function updateLessonProgress(lessonId, updates = {}) {
-    if (!lessonId) return false;
+    if (!lessonId) {
+      return false;
+    }
 
     const progress = getProgress();
 
@@ -576,13 +885,23 @@
   }
 
   function completeLesson(lessonId) {
-    if (!lessonId) return false;
+    if (!lessonId) {
+      return false;
+    }
 
     return updateLessonProgress(lessonId, {
       percentage: 100,
       completed: true,
       completedAt: now()
     });
+  }
+
+  function getCompletedLessonsCount() {
+    const progress = getProgress();
+
+    return Object.values(progress).filter(
+      item => item && item.completed
+    ).length;
   }
 
   /* =======================================================
@@ -596,7 +915,9 @@
   }
 
   function saveExamResult(result) {
-    if (!result) return false;
+    if (!result || typeof result !== "object") {
+      return false;
+    }
 
     const history = getExamHistory();
 
@@ -619,6 +940,7 @@
     return {
       ...DEFAULT_SETTINGS,
       ...stored,
+
       examSettings: {
         ...DEFAULT_SETTINGS.examSettings,
         ...(stored.examSettings || {})
@@ -627,11 +949,14 @@
   }
 
   function saveSettings(settings) {
-    if (!settings) return false;
+    if (!settings || typeof settings !== "object") {
+      return false;
+    }
 
     return setData(KEYS.settings, {
       ...DEFAULT_SETTINGS,
       ...settings,
+
       examSettings: {
         ...DEFAULT_SETTINGS.examSettings,
         ...(settings.examSettings || {})
@@ -645,6 +970,7 @@
     return saveSettings({
       ...current,
       ...updates,
+
       examSettings: {
         ...current.examSettings,
         ...(updates.examSettings || {})
@@ -663,16 +989,23 @@
   }
 
   function addNotification(notification) {
-    if (!notification) return null;
+    if (!notification) {
+      return null;
+    }
 
     const items = getNotifications();
 
     const newItem = {
       id: createID("notification"),
+
       title: notification.title || "",
+
       message: notification.message || "",
+
       type: notification.type || "info",
+
       read: false,
+
       createdAt: now()
     };
 
@@ -690,9 +1023,22 @@
       item => String(item.id) === String(id)
     );
 
-    if (index === -1) return false;
+    if (index === -1) {
+      return false;
+    }
 
     items[index].read = true;
+
+    return setData(KEYS.notifications, items);
+  }
+
+  function markAllNotificationsRead() {
+    const items = getNotifications().map(
+      item => ({
+        ...item,
+        read: true
+      })
+    );
 
     return setData(KEYS.notifications, items);
   }
@@ -707,9 +1053,11 @@
 
   function exportBackup() {
     return {
-      application: "Medical Learning Hub",
-      version: "1.0.0",
+      application: "MEDLAB ACADEMY",
+      applicationArabic: "الأكاديمية الطبية المختبرية",
+      version: "2.0.0",
       exportedAt: now(),
+
       data: {
         student: getStudent(),
         specialties: getSpecialties(),
@@ -735,57 +1083,136 @@
 
     const data = backup.data || backup;
 
+    const backupKeys = [
+      "student",
+      "specialties",
+      "lessons",
+      "exams",
+      "favorites",
+      "notes",
+      "progress",
+      "settings",
+      "notifications",
+      "history"
+    ];
+
+    const hasBackupData = backupKeys.some(
+      key => Object.prototype.hasOwnProperty.call(data, key)
+    );
+
+    if (!hasBackupData) {
+      return {
+        success: false,
+        message: "لم يتم العثور على بيانات في النسخة الاحتياطية."
+      };
+    }
+
+    const backupBeforeRestore = exportBackup();
+
     try {
-      if (data.student) {
-        setData(KEYS.student, data.student);
+      const operations = [];
+
+      if ("student" in data) {
+        operations.push([KEYS.student, data.student]);
       }
 
-      if (Array.isArray(data.specialties)) {
-        setData(KEYS.specialties, data.specialties);
+      if ("specialties" in data) {
+        operations.push([
+          KEYS.specialties,
+          normalizeArray(data.specialties)
+        ]);
       }
 
-      if (Array.isArray(data.lessons)) {
-        setData(KEYS.lessons, data.lessons);
+      if ("lessons" in data) {
+        operations.push([
+          KEYS.lessons,
+          normalizeArray(data.lessons)
+        ]);
       }
 
-      if (Array.isArray(data.exams)) {
-        setData(KEYS.exams, data.exams);
+      if ("exams" in data) {
+        operations.push([
+          KEYS.exams,
+          normalizeArray(data.exams)
+        ]);
       }
 
-      if (Array.isArray(data.favorites)) {
-        setData(KEYS.favorites, data.favorites);
+      if ("favorites" in data) {
+        operations.push([
+          KEYS.favorites,
+          normalizeArray(data.favorites)
+        ]);
       }
 
-      if (Array.isArray(data.notes)) {
-        setData(KEYS.notes, data.notes);
+      if ("notes" in data) {
+        operations.push([
+          KEYS.notes,
+          normalizeArray(data.notes)
+        ]);
       }
 
-      if (data.progress) {
-        setData(KEYS.progress, data.progress);
+      if ("progress" in data) {
+        operations.push([
+          KEYS.progress,
+          data.progress || {}
+        ]);
       }
 
-      if (data.settings) {
-        setData(KEYS.settings, data.settings);
+      if ("settings" in data) {
+        operations.push([
+          KEYS.settings,
+          data.settings
+        ]);
       }
 
-      if (Array.isArray(data.notifications)) {
-        setData(KEYS.notifications, data.notifications);
+      if ("notifications" in data) {
+        operations.push([
+          KEYS.notifications,
+          normalizeArray(data.notifications)
+        ]);
       }
 
-      if (Array.isArray(data.history)) {
-        setData(KEYS.history, data.history);
+      if ("history" in data) {
+        operations.push([
+          KEYS.history,
+          normalizeArray(data.history)
+        ]);
+      }
+
+      for (const [key, value] of operations) {
+        if (!setData(key, value)) {
+          throw new Error("Failed to restore: " + key);
+        }
       }
 
       return {
         success: true,
-        message: "تمت استعادة البيانات."
+        message: "تمت استعادة النسخة الاحتياطية بنجاح."
       };
+
     } catch (error) {
       console.error("Backup restoration error:", error);
 
+      try {
+        const oldData = backupBeforeRestore.data;
+
+        setData(KEYS.student, oldData.student);
+        setData(KEYS.specialties, oldData.specialties);
+        setData(KEYS.lessons, oldData.lessons);
+        setData(KEYS.exams, oldData.exams);
+        setData(KEYS.favorites, oldData.favorites);
+        setData(KEYS.notes, oldData.notes);
+        setData(KEYS.progress, oldData.progress);
+        setData(KEYS.settings, oldData.settings);
+        setData(KEYS.notifications, oldData.notifications);
+        setData(KEYS.history, oldData.history);
+      } catch (rollbackError) {
+        console.error("Backup rollback error:", rollbackError);
+      }
+
       return {
         success: false,
-        message: "حدث خطأ أثناء استعادة البيانات."
+        message: "تعذرت استعادة البيانات. تم محاولة إعادة البيانات السابقة."
       };
     }
   }
@@ -800,7 +1227,9 @@
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
 
-      if (!key) continue;
+      if (!key) {
+        continue;
+      }
 
       const value = localStorage.getItem(key) || "";
 
@@ -821,11 +1250,15 @@
   ======================================================= */
 
   function clearAllData() {
+    let success = true;
+
     Object.values(KEYS).forEach(key => {
-      removeData(key);
+      if (!removeData(key)) {
+        success = false;
+      }
     });
 
-    return true;
+    return success;
   }
 
   /* =======================================================
@@ -834,23 +1267,28 @@
 
   window.MEDStorage = {
 
+    /* Helpers */
     createID,
     getData,
     setData,
     removeData,
 
+    /* Student */
     saveStudent,
     getStudent,
     updateStudent,
     deleteStudent,
 
+    /* Specialties */
     getSpecialties,
     saveSpecialties,
     getSpecialty,
+    getSpecialtyByID,
     addSpecialty,
     updateSpecialty,
     deleteSpecialty,
 
+    /* Lessons */
     getLessons,
     saveLessons,
     getLesson,
@@ -859,50 +1297,62 @@
     updateLesson,
     deleteLesson,
 
+    /* Exams */
     getExams,
     saveExams,
     getExam,
     getExamsBySpecialty,
+    getExamsByLesson,
     addExam,
     updateExam,
     deleteExam,
 
+    /* Favorites */
     getFavorites,
     isFavorite,
     addFavorite,
     removeFavorite,
     toggleFavorite,
 
+    /* Notes */
     getNotes,
     addNote,
     updateNote,
     deleteNote,
 
+    /* Progress */
     getProgress,
     getLessonProgress,
     updateLessonProgress,
     completeLesson,
+    getCompletedLessonsCount,
 
+    /* Exam History */
     getExamHistory,
     saveExamResult,
 
+    /* Settings */
     getSettings,
     saveSettings,
     updateSettings,
 
+    /* Notifications */
     getNotifications,
     addNotification,
     markNotificationRead,
+    markAllNotificationsRead,
     clearNotifications,
 
+    /* Backup */
     exportBackup,
     restoreBackup,
 
+    /* Storage */
     getStorageInfo,
     clearAllData
 
   };
 
-  console.log("MEDStorage initialized successfully.");
+  console.log("MEDLAB ACADEMY Storage initialized successfully.");
 
 })();
